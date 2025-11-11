@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat - AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="chat-container">
+    <h2>AI Chatbot</h2>
+    <p style="opacity:.8;font-size:.9rem;margin-top:-10px;">Logged in as: {{ me }}</p>
+
+    <div id="chat-box" class="chat-box">
+      <p><b>Bot:</b> Hi there! How can I help you today?</p>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="Type your message..." />
+      <button id="send-btn">Send</button>
+    </div>
+
+    <form action="{{ url_for('logout') }}" method="POST" style="margin-top:10px;">
+      <button type="submit" style="background:#333">Logout</button>
+    </form>
+  </div>
+
+  <script>
+    const input = document.getElementById('user-input');
+    const box = document.getElementById('chat-box');
+    const btn = document.getElementById('send-btn');
+
+    function appendMessage(sender, text) {
+      const p = document.createElement('p');
+      p.innerHTML = `<b>${sender}:</b> ${text}`;
+      box.appendChild(p);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function send() {
+      const text = input.value.trim();
+      if (!text) return;
+      appendMessage('You', text);
+      input.value = '';
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        appendMessage('Bot', data.reply || '(no reply)');
+        // console.log('Parsed:', data.parsed); // helpful while developing
+      } catch (e) {
+        appendMessage('Bot', 'Network error. Is the server running?');
+      }
+    }
+
+    btn.addEventListener('click', send);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') send();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="container">
+    <h2>Welcome to AI Chatbot</h2>
+    <p>Please enter your email to continue:</p>
+
+    {% if error %}
+      <p style="color:#ff6b6b">{{ error }}</p>
+    {% endif %}
+
+    <form action="{{ url_for('login') }}" method="POST">
+      <input type="email" name="email" placeholder="Enter your email" required>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+</body>
+</html>
